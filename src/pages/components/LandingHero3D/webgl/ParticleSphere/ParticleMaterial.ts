@@ -177,10 +177,12 @@ void main() {
     vec3 cCyanGlow     = vec3(0.133, 0.827, 0.933); // Cyan energy (#22D3EE)
     vec3 cDeepBlue     = vec3(0.082, 0.396, 0.753); // Rich cobalt depth (#1565C0)
     vec3 cAzureGlow    = vec3(0.392, 0.710, 0.965); // Radiant light blue (#64B5F6)
-    vec3 cWhite        = vec3(0.94, 0.98, 1.0);     // Accent sparkles
+    // Ice blue instead of pure white: additive blending of overlapping points
+    // otherwise saturates the sphere to white on the dark background
+    vec3 cIceBlue      = vec3(0.45, 0.76, 1.0);     // Accent sparkles (#73C2FF)
 
     if (aColorBias > 0.95) {
-      baseCol = cWhite; // Accent sparkles
+      baseCol = cIceBlue; // Accent sparkles
     } else if (aColorBias < 0.25) {
       baseCol = mix(cCyanGlow, cVividBlue, aColorBias * 4.0);
     } else if (aColorBias < 0.65) {
@@ -189,12 +191,12 @@ void main() {
       baseCol = mix(cDeepBlue, cAzureGlow, (aColorBias - 0.65) * 3.3);
     }
 
-    // Shift flowing streams and energy bands towards glowing azure/white
+    // Shift flowing streams and energy bands towards azure / cyan (never white)
     if (bandGlow > 0.2) {
-      baseCol = mix(baseCol, mix(cAzureGlow, cWhite, 0.6), bandGlow * 0.7);
+      baseCol = mix(baseCol, mix(cAzureGlow, cCyanGlow, 0.35), bandGlow * 0.6);
     }
     if (pulseWave > 0.1) {
-      baseCol = mix(baseCol, cWhite, pulseWave * 0.8);
+      baseCol = mix(baseCol, cIceBlue, pulseWave * 0.6);
     }
   }
 
@@ -238,11 +240,19 @@ void main() {
   }
 
   // Base opacity adapted to theme
-  float baseOpacity = uIsDark > 0.5 ? 0.92 : 0.82;
+  // Dark theme uses additive blending, so keep per-point alpha low to avoid
+  // dense overlaps summing up to a white blow-out
+  float baseOpacity = uIsDark > 0.5 ? 0.55 : 0.82;
   float finalAlpha = edgeAlpha * depthMultiplier * baseOpacity * vAlpha;
 
   // Core brightness boost on accents and energy streams
-  vec3 finalColor = vColor + vec3(coreSpot * (0.35 + vCoreGlow * 0.45));
+  vec3 finalColor;
+  if (uIsDark > 0.5) {
+    // Boost along the particle's own hue instead of adding white
+    finalColor = vColor * (1.0 + coreSpot * (0.25 + vCoreGlow * 0.25));
+  } else {
+    finalColor = vColor + vec3(coreSpot * (0.35 + vCoreGlow * 0.45));
+  }
 
   // Global scroll dissolve
   float scrollDissolve = clamp(1.0 - (uScroll - 0.25) * 1.5, 0.0, 1.0);
