@@ -24,8 +24,8 @@ import MobileCatalog from "../dropdowns/MobileCatalog.tsx";
 import LoginDialog from "../pages/modals/Login.tsx";
 import ConfirmDialog from "./modals/ConfirmDialog.tsx";
 import AdminMenu from "../pages/admin/AdminMenu.tsx";
-import logoImg from "@/assets/alex-lab-logo.png";
-import logoDImg from "@/assets/alex-lab-logo-dark.png";
+import logoImg from "@/assets/alex-lab-logo.webp";
+import logoDImg from "@/assets/alex-lab-logo-dark.webp";
 import { AnimatedBrandIcon } from "./AnimatedBrandIcon.tsx";
 
 type LangCode = "ru" | "ro" | "en";
@@ -41,26 +41,6 @@ export function LangToggle() {
   const [open, setOpen] = React.useState(false);
   const btnRef = React.useRef<HTMLButtonElement | null>(null);
   const menuRef = React.useRef<HTMLDivElement | null>(null);
-
-  React.useEffect(() => {
-    try {
-      const saved = localStorage.getItem("lang") as LangCode | null;
-      if (!saved) {
-        const navLang = (navigator.language || "ru").toLowerCase();
-        const base = navLang.split("-")[0];
-        const auto: LangCode = base.startsWith("ro")
-          ? "ro"
-          : base.startsWith("en")
-          ? "en"
-          : "ru";
-        setLang(auto);
-        localStorage.setItem("lang", auto);
-        document.documentElement.lang = auto;
-      }
-    } catch {
-      document.documentElement.lang = lang;
-    }
-  }, [lang, setLang]);
 
   React.useEffect(() => {
     if (!open) return;

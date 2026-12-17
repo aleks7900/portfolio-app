@@ -19,106 +19,43 @@ import {
   AlertCircle,
   Sparkles,
 } from "lucide-react";
-import { SiFacebook, SiInstagram } from "react-icons/si";
+import { SiTelegram } from "react-icons/si";
 import { motion, AnimatePresence } from "framer-motion";
-import SEO, { CANONICAL_ORIGIN } from "../shared/SEO.tsx";
+import SEO from "../shared/SEO.tsx";
+import { breadcrumbSchema, homeCrumb, inLanguage, orgRef, pageUrl, WEBSITE_ID } from "../shared/schema.ts";
 import AnimeReveal from "../components/motion/AnimeReveal.tsx";
 import { useMagnetic } from "../hooks/useMagnetic";
 
-const GEO = { lat: 47.0207, lng: 28.8491 };
-const OPENING_HOURS = [
-  {
-    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-    opens: "09:00",
-    closes: "18:00",
-  },
-];
-
 export default function ContactsPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const tf = (key: string, fallback: string) => {
     const v = t(key);
     return v === key || !v ? fallback : v;
   };
 
-  const origin = CANONICAL_ORIGIN;
-  const pageUrl = `${origin}/contacts`;
-  const siteName = t("seo_site_name") ?? "Alex-Lab";
-  const orgName = t("seo_org_name") ?? "Alex-Lab Web Development";
-  const phone = "+373 79 449 334";
-  const email = "alex.lab.webdev@gmail.com";
   const street = t("street_address") || "Chișinău, strada Pădurii 21/1";
-  const sameAs = [t("seo_facebook") || "", t("seo_instagram") || ""].filter(Boolean);
 
+  // Business entity (address, hours, geo) is emitted site-wide by <SEO>; here only the ContactPage.
   const jsonld = useMemo(
     () => [
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        url: origin,
-        name: siteName,
+        "@type": "ContactPage",
+        url: pageUrl("/contacts", lang),
+        name: t("meta_contacts_title"),
+        description: t("meta_contacts_desc"),
+        inLanguage: inLanguage(lang),
+        isPartOf: { "@id": WEBSITE_ID },
+        about: orgRef,
+        mainEntity: orgRef,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        url: origin,
-        name: orgName,
-        sameAs: sameAs,
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        "@id": `${origin}#business`,
-        name: orgName,
-        image: `${origin}/logo.png`,
-        url: origin,
-        email: email,
-        telephone: phone,
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: street,
-          addressLocality: "Chișinău",
-          addressCountry: "MD",
-        },
-        geo: { "@type": "GeoCoordinates", latitude: GEO.lat, longitude: GEO.lng },
-        openingHoursSpecification: OPENING_HOURS,
-        sameAs: sameAs,
-        contactPoint: [
-          {
-            "@type": "ContactPoint",
-            telephone: phone,
-            contactType: "customer support",
-            areaServed: "MD",
-            availableLanguage: ["ru", "ro", "en"],
-          },
-        ],
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        url: pageUrl,
-        name: t("contacts_ytitle") || "Контакты",
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: t("seo_breadcrumb_home_t") || "Главная",
-              item: origin,
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: t("seo_breadcrumb_contacts") || "Контакты",
-              item: pageUrl,
-            },
-          ],
-        },
-      },
+      breadcrumbSchema(
+        [homeCrumb(lang), { name: t("seo_breadcrumb_contacts") || "Contacts", path: "/contacts" }],
+        lang
+      ),
     ],
-    [origin, pageUrl, siteName, orgName, street, sameAs, t]
+    [lang, t]
   );
 
   // Form & upload state
@@ -252,8 +189,8 @@ export default function ContactsPage() {
   return (
     <PageTransition>
       <SEO
-        titleKey="contacts_ytitle"
-        descriptionKey="seo_main_intro"
+        titleKey="meta_contacts_title"
+        descriptionKey="meta_contacts_desc"
         pathname="/contacts"
         structuredData={jsonld}
       />
@@ -352,22 +289,13 @@ export default function ContactsPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <a
-                    href="https://facebook.com"
+                    href="https://t.me/alex_lab_webdev"
                     target="_blank"
                     rel="noreferrer"
-                    aria-label="Facebook"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background/60 hover:bg-primary hover:text-white transition-all active:scale-95"
+                    aria-label="Telegram"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background/60 hover:bg-sky-500 hover:text-white transition-all active:scale-95"
                   >
-                    <SiFacebook className="h-5 w-5" />
-                  </a>
-                  <a
-                    href="https://instagram.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="Instagram"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background/60 hover:bg-rose-500 hover:text-white transition-all active:scale-95"
-                  >
-                    <SiInstagram className="h-5 w-5" />
+                    <SiTelegram className="h-5 w-5" />
                   </a>
                 </div>
               </div>
@@ -514,6 +442,8 @@ export default function ContactsPage() {
                               <img
                                 src={url}
                                 alt={f.name}
+                                width={48}
+                                height={48}
                                 className="h-12 w-12 rounded-lg object-cover"
                                 onLoad={() => URL.revokeObjectURL(url)}
                               />

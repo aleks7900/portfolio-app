@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 import SEO from "../../shared/SEO.tsx";
 
 
@@ -468,9 +469,10 @@ export default function SpaPwaGuidePage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("spaguide_seo_headline"),
                         about: ["SPA", "PWA", "React", "Spring Boot"],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

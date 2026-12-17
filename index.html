@@ -3,24 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Alex-LAB.md — Web Development &amp; Solutions</title>
-    <meta name="description" content="Alex-Lab: Modern full-stack web application development, SPA, PWA, React, TypeScript, Spring Boot, and custom digital solutions." />
-    <link rel="canonical" href="https://alex-lab.md/" />
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://alex-lab.md/" />
-    <meta property="og:title" content="Alex-LAB.md — Web Development &amp; Solutions" />
-    <meta property="og:description" content="Modern full-stack web application development, SPA, PWA, React, TypeScript, Spring Boot, and custom digital solutions." />
-    <meta property="og:image" content="https://alex-lab.md/logo.png" />
-    <meta property="og:site_name" content="Alex-Lab" />
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://alex-lab.md/" />
-    <meta name="twitter:title" content="Alex-LAB.md — Web Development &amp; Solutions" />
-    <meta name="twitter:description" content="Modern full-stack web application development, SPA, PWA, React, TypeScript, Spring Boot, and custom digital solutions." />
-    <meta name="twitter:image" content="https://alex-lab.md/logo.png" />
+    <!-- Title, description, canonical, hreflang, Open Graph and JSON-LD are rendered per page by
+         src/shared/SEO.tsx (and baked into the HTML by scripts/prerender.mjs). Do not add them here:
+         static copies would duplicate the per-page tags. -->
 
     <!-- Favicon & PWA -->
     <link rel="icon" type="image/png" href="/logo.png" />
@@ -35,7 +20,10 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Non-render-blocking font CSS (display=swap) -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
   </head>
   <body>
     <noscript>

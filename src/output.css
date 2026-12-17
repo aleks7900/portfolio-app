@@ -1009,6 +1009,9 @@
   .min-w-0 {
     min-width: 0px;
   }
+  .min-w-6 {
+    min-width: calc(var(--spacing) * 6);
+  }
   .min-w-\[1\.25rem\] {
     min-width: 1.25rem;
   }
@@ -1205,6 +1208,9 @@
   }
   .justify-items-start {
     justify-items: start;
+  }
+  .gap-0\.5 {
+    gap: calc(var(--spacing) * 0.5);
   }
   .gap-1 {
     gap: var(--spacing);
@@ -3140,6 +3146,14 @@
         background-color: color-mix(in oklab, var(--color-sky-500) 20%, transparent);
       }
     }
+    :is(:where(.group):hover .group-hover\:bg-white\/80) {
+      background-color: color-mix(in srgb, #fff 80%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      :is(:where(.group):hover .group-hover\:bg-white\/80) {
+        background-color: color-mix(in oklab, var(--color-white) 80%, transparent);
+      }
+    }
     :is(:where(.group):hover .group-hover\:text-blue-400) {
       color: var(--color-blue-400);
     }
@@ -3419,6 +3433,9 @@
     .hover\:bg-sky-50:hover {
       background-color: var(--color-sky-50);
     }
+    .hover\:bg-sky-500:hover {
+      background-color: var(--color-sky-500);
+    }
     .hover\:bg-sky-600:hover {
       background-color: var(--color-sky-600);
     }
@@ -3653,6 +3670,12 @@
     --tw-ring-color: var(--ring);
     @supports (color: color-mix(in lab, red, red)) {
       --tw-ring-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+  .focus-visible\:ring-white\/70:focus-visible {
+    --tw-ring-color: color-mix(in srgb, #fff 70%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --tw-ring-color: color-mix(in oklab, var(--color-white) 70%, transparent);
     }
   }
   .focus-visible\:ring-offset-2:focus-visible {

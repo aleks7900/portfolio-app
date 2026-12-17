@@ -1,12 +1,14 @@
 import { Suspense, useMemo } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import NotFoundPage from "../NotFoundPage.tsx";
 import Container from "../../shared/Container.tsx";
 import { SERVICES } from "../../data/data.ts";
 import { SERVICE_PAGE_MAP } from "./ServiceRegistry.ts";
 import { dict, toLangHref, useI18n } from "../../shared/i18n/i18n.tsx";
 import PageTransition from "../../components/motion/PageTransition.tsx";
 import { Button } from "../../components/ui/button.tsx";
-import SEO, { CANONICAL_ORIGIN } from "../../shared/SEO.tsx";
+import SEO from "../../shared/SEO.tsx";
+import { breadcrumbSchema, homeCrumb, orgRef, pageUrl, servicesCrumb } from "../../shared/schema.ts";
 
 // Fallback block when no custom component is registered for a slug
 function GenericServiceBlock({ title, lead }: { title: string; lead?: string }) {
@@ -26,7 +28,7 @@ export default function ServicePages() {
   const { t, lang } = useI18n();
   const svc = useMemo(() => SERVICES.find((s) => s.slug === slug), [slug]);
 
-  if (!svc) return <Navigate to={toLangHref("/service", lang)} replace />;
+  if (!svc) return <NotFoundPage />;
 
   const serviceTitle = (svc.titleKey && dict[lang]?.[svc.titleKey]) ? t(svc.titleKey) : svc.title;
   const serviceDesc = (svc.descKey && dict[lang]?.[svc.descKey])
@@ -34,44 +36,22 @@ export default function ServicePages() {
     : (svc.lead || "Профессиональная разработка и создание веб-решений от студии Alex-Lab.");
   const pagePath = `/services/${slug}`;
 
-  const breadcrumbsJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: lang === "ro" ? "Acasă" : lang === "en" ? "Home" : "Главная",
-        item: `${CANONICAL_ORIGIN}/`,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: lang === "ro" ? "Servicii" : lang === "en" ? "Services" : "Услуги",
-        item: `${CANONICAL_ORIGIN}/service`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: serviceTitle,
-        item: `${CANONICAL_ORIGIN}${pagePath}`,
-      },
-    ],
-  };
+  const breadcrumbsJsonLd = breadcrumbSchema(
+    [homeCrumb(lang), servicesCrumb(lang), { name: serviceTitle, path: pagePath }],
+    lang
+  );
 
   const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",
     name: serviceTitle,
     description: serviceDesc,
-    provider: {
-      "@type": "Organization",
-      name: "Alex-Lab",
-      url: CANONICAL_ORIGIN,
-      logo: `${CANONICAL_ORIGIN}/logo.png`,
-    },
-    areaServed: ["MD", "RO", "EU"],
-    url: `${CANONICAL_ORIGIN}${pagePath}`,
+    provider: orgRef,
+    areaServed: [
+      { "@type": "Country", name: "Moldova" },
+      { "@type": "Country", name: "Romania" },
+    ],
+    url: pageUrl(pagePath, lang),
   };
 
   // Select component by slug; if not mapped, render generic block
@@ -97,7 +77,7 @@ export default function ServicePages() {
               to={toLangHref("/", lang)}
               className="hover:text-foreground transition-colors"
             >
-              Главная
+              {lang === "ro" ? "Acasă" : lang === "en" ? "Home" : "Главная"}
             </Link>
             <span>/</span>
             <Link
@@ -107,7 +87,7 @@ export default function ServicePages() {
               {lang === "ro" ? "Servicii" : lang === "en" ? "Services" : "Услуги"}
             </Link>
             <span>/</span>
-            <span className="font-medium text-foreground">{svc.title}</span>
+            <span className="font-medium text-foreground">{serviceTitle}</span>
           </nav>
 
           {/* Service Content */}

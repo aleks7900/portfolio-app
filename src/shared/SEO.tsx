@@ -1,6 +1,6 @@
 // SEO.tsx — Enterprise SEO component for React 19
-import { useEffect } from "react";
 import { useI18n } from "./i18n/i18n.tsx";
+import { organizationSchema, websiteSchema } from "./schema.ts";
 
 export type HreflangAlt = { lang: string; href: string };
 
@@ -22,6 +22,7 @@ export type SEOProps = {
   structuredData?: object | object[];
 };
 
+ 
 export const CANONICAL_ORIGIN = "https://alex-lab.md";
 
 const DEFAULTS: Record<
@@ -84,35 +85,48 @@ const ensureArray = (v?: string | string[]) =>
 const joinKeywords = (arr: string[]) =>
   Array.from(new Set(arr.map((s) => s.trim()).filter(Boolean))).join(", ");
 
+const LANGS = ["ru", "ro", "en"] as const;
+
 function cleanPath(p: string): string {
   if (!p || p === "/") return "";
   return p.replace(/\/+$/, "");
 }
 
-export function buildCanonical(pathname?: string, base: string = CANONICAL_ORIGIN): string {
-  let path = pathname ?? (typeof window !== "undefined" ? window.location.pathname : "");
-  // strip query or hash if accidentally passed in pathname
-  path = path.split("?")[0].split("#")[0];
-  const cleaned = cleanPath(path);
+/** Path without query/hash, trailing slash and trailing language segment ("/service/en" -> "/service"). */
+// eslint-disable-next-line react-refresh/only-export-components
+export function stripLang(pathname: string): string {
+  const path = pathname.split("?")[0].split("#")[0];
+  const parts = cleanPath(path).split("/").filter(Boolean);
+  const last = parts[parts.length - 1];
+  if ((LANGS as readonly string[]).includes(last)) parts.pop();
+  return parts.length ? `/${parts.join("/")}` : "";
+}
+
+/** Absolute URL of a page in a given language: ("/service", "ro") -> https://alex-lab.md/service/ro */
+// eslint-disable-next-line react-refresh/only-export-components
+export function localizedUrl(pathname: string, lang: string, base: string = CANONICAL_ORIGIN): string {
+  return `${base}${stripLang(pathname)}/${lang}`;
+}
+
+/**
+ * Canonical URL. With a language it is the self-referencing localized URL
+ * (every language version is its own canonical page); without one it is the bare path.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildCanonical(pathname?: string, base: string = CANONICAL_ORIGIN, lang?: string): string {
+  const path = pathname ?? (typeof window !== "undefined" ? window.location.pathname : "");
+  if (lang) return localizedUrl(path, lang, base);
+  const cleaned = stripLang(path);
   return `${base}${cleaned ? cleaned : "/"}`;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function buildDefaultAlternates(pathname?: string, base: string = CANONICAL_ORIGIN): HreflangAlt[] {
-  let path = pathname ?? (typeof window !== "undefined" ? window.location.pathname : "");
-  path = path.split("?")[0].split("#")[0];
-  // Strip existing trailing lang (/ru, /ro, /en) if present to get clean base path
-  const parts = cleanPath(path).split("/").filter(Boolean);
-  const last = parts[parts.length - 1];
-  if (last === "ru" || last === "ro" || last === "en") {
-    parts.pop();
-  }
-  const cleanBase = parts.length ? `/${parts.join("/")}` : "";
-
+  const path = pathname ?? (typeof window !== "undefined" ? window.location.pathname : "");
+  const cleanBase = stripLang(path);
   return [
     { lang: "x-default", href: `${base}${cleanBase ? cleanBase : "/"}` },
-    { lang: "ru", href: `${base}${cleanBase ? cleanBase : ""}/ru` },
-    { lang: "ro", href: `${base}${cleanBase ? cleanBase : ""}/ro` },
-    { lang: "en", href: `${base}${cleanBase ? cleanBase : ""}/en` },
+    ...LANGS.map((l) => ({ lang: l, href: `${base}${cleanBase}/${l}` })),
   ];
 }
 
@@ -140,7 +154,7 @@ export default function SEO(props: SEOProps) {
   ]);
 
   const origin = props.canonicalBase || CANONICAL_ORIGIN;
-  const canonical = buildCanonical(props.pathname, origin);
+  const canonical = buildCanonical(props.pathname, origin, currentLang);
 
   const alternates = props.alternates || buildDefaultAlternates(props.pathname, origin);
 
@@ -148,80 +162,15 @@ export default function SEO(props: SEOProps) {
   const ogType = props.ogType ?? "website";
   const siteName = props.siteName ?? "Alex-Lab";
 
-  const ld = Array.isArray(props.structuredData)
+  const pageLd = Array.isArray(props.structuredData)
     ? props.structuredData
     : props.structuredData
     ? [props.structuredData]
     : [];
+  // Site-wide entities are emitted once per indexable page; pages reference them by @id.
+  const ld = props.noindex ? pageLd : [organizationSchema(), websiteSchema(), ...pageLd];
 
   const robotsContent = props.noindex ? "noindex, nofollow" : "index, follow";
-
-  // Ensure DOM head reflects tags immediately in client/test environments
-  useEffect(() => {
-    document.title = title;
-
-    let metaDesc = document.querySelector(
-      'meta[name="description"]'
-    ) as HTMLMetaElement | null;
-    if (!metaDesc) {
-      metaDesc = document.createElement("meta");
-      metaDesc.name = "description";
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.content = description;
-
-    let metaRobots = document.querySelector(
-      'meta[name="robots"]'
-    ) as HTMLMetaElement | null;
-    if (!metaRobots) {
-      metaRobots = document.createElement("meta");
-      metaRobots.name = "robots";
-      document.head.appendChild(metaRobots);
-    }
-    metaRobots.content = robotsContent;
-
-    if (keywords) {
-      let metaKw = document.querySelector(
-        'meta[name="keywords"]'
-      ) as HTMLMetaElement | null;
-      if (!metaKw) {
-        metaKw = document.createElement("meta");
-        metaKw.name = "keywords";
-        document.head.appendChild(metaKw);
-      }
-      metaKw.content = keywords;
-    }
-
-    if (canonical) {
-      let linkCan = document.querySelector(
-        'link[rel="canonical"]'
-      ) as HTMLLinkElement | null;
-      if (!linkCan) {
-        linkCan = document.createElement("link");
-        linkCan.rel = "canonical";
-        document.head.appendChild(linkCan);
-      }
-      linkCan.href = canonical;
-    }
-
-    const setMetaTag = (selector: string, attr: "name" | "property", val: string, content: string) => {
-      let el = document.querySelector(selector) as HTMLMetaElement | null;
-      if (!el) {
-        el = document.createElement("meta");
-        el.setAttribute(attr, val);
-        document.head.appendChild(el);
-      }
-      el.content = content;
-    };
-
-    setMetaTag('meta[property="og:title"]', "property", "og:title", title);
-    if (description) setMetaTag('meta[property="og:description"]', "property", "og:description", description);
-    if (ogImage) setMetaTag('meta[property="og:image"]', "property", "og:image", ogImage);
-    setMetaTag('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
-    setMetaTag('meta[name="twitter:title"]', "name", "twitter:title", title);
-    if (description) setMetaTag('meta[name="twitter:description"]', "name", "twitter:description", description);
-    if (ogImage) setMetaTag('meta[name="twitter:image"]', "name", "twitter:image", ogImage);
-  }, [title, description, robotsContent, keywords, canonical, ogImage]);
 
   return (
     <>
@@ -230,7 +179,7 @@ export default function SEO(props: SEOProps) {
       {description && <meta name="description" content={description} />}
       {keywords && <meta name="keywords" content={keywords} />}
       <meta name="robots" content={robotsContent} />
-      {canonical && <link rel="canonical" href={canonical} />}
+      {canonical && !props.noindex && <link rel="canonical" href={canonical} />}
 
       {/* Alternate hreflangs */}
       {!props.noindex &&
@@ -246,7 +195,7 @@ export default function SEO(props: SEOProps) {
       {/* Open Graph */}
       <meta property="og:title" content={title} />
       {description && <meta property="og:description" content={description} />}
-      {canonical && <meta property="og:url" content={canonical} />}
+      {canonical && !props.noindex && <meta property="og:url" content={canonical} />}
       <meta property="og:type" content={ogType} />
       <meta property="og:site_name" content={siteName} />
       <meta property="og:image" content={ogImage} />

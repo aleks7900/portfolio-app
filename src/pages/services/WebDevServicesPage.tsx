@@ -314,21 +314,6 @@ export default function WebDevServicesPage() {
                 </article>
             </div>
 
-            {/* SEO JSON-LD */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "ProfessionalService",
-                        name: t("web_seo_name"),
-                        description: t("web_seo_description"),
-                        areaServed: "MD",
-                        serviceType: ["Web development", "SPA/PWA", "E-commerce"],
-                        inLanguage: "ru-RU",
-                    }),
-                }}
-            />
         </main>
     );
 }

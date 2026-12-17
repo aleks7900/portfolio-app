@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 
 /**
  * Страница: Разработка сайтов-лендингов
@@ -247,6 +248,7 @@ export default function LandingDevelopmentPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("landing_seo_headline"),
                         about: [
                             "Landing page development",
@@ -254,7 +256,7 @@ export default function LandingDevelopmentPage() {
                             "Web design",
                             "Lead generation",
                         ],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

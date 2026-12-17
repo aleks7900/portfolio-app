@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import {createPortal} from "react-dom";
+import { fabClass, useFabVisible } from "./useFabVisible.ts";
 
 type Props = {
     viber?: string;     // "37360000000"
@@ -24,6 +25,7 @@ export default function CallWidget({
                                        whenChatHiddenRight = "calc(1.5rem + (3.5rem + 0.75rem) * 3.23)",
                                    }: Props) {
     const [open, setOpen] = useState(false); // ← по умолчанию закрыт
+    const fabVisible = useFabVisible();
 
     const [, setChatVisible] = useState<boolean>(() => {
         const win = typeof window !== "undefined" ? (window as unknown as { __CHAT_VISIBLE?: boolean }) : undefined;
@@ -103,7 +105,7 @@ export default function CallWidget({
     const effectiveRight = isMobile ? offsetRight : whenChatHiddenRight;
 
     return createPortal(
-        <div className="fixed" style={{
+        <div className={fabClass(fabVisible || open)} style={{
             right: typeof effectiveRight === "number" ? `${effectiveRight}px` : effectiveRight,
             bottom: typeof bottom === "number" ? `${bottom}px` : bottom,
             zIndex,

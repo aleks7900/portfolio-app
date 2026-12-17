@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from '../mocks/server';
+import { loadLocale } from '../../shared/i18n/i18n.tsx';
+
+// Translations are lazy chunks in the app; tests render synchronously, so load all of them up front.
+await Promise.all((['ru', 'ro', 'en'] as const).map(loadLocale));
 
 // MSW Server lifecycle
 beforeAll(() => {

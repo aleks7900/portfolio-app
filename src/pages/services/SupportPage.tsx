@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 
 /**
  * Страница: Поддержка и сопровождение
@@ -180,9 +181,10 @@ export default function SupportPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("support_seo_headline"),
                         about: ["Website maintenance", "Technical support", "Updates", "Security"],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

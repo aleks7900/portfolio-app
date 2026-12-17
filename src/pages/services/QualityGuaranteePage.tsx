@@ -1,5 +1,6 @@
 // src/pages/services/QualityGuaranteePage.tsx
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 import SEO from "../../shared/SEO.tsx";
 
 export default function QualityGuaranteePage() {
@@ -337,16 +338,11 @@ export default function QualityGuaranteePage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Service",
+                        provider: orgRef,
+                        name: t("qa_seo_headline"),
                         serviceType: t("qa_seo_headline"),
                         areaServed: ["MD", "RO", "EU"],
-                        inLanguage: "ru-RU",
-                        offers: {
-                            "@type": "Offer",
-                            priceSpecification: {
-                                "@type": "PriceSpecification",
-                                priceCurrency: "MDL"
-                            }
-                        }
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

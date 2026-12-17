@@ -357,24 +357,6 @@ export default function WebVCardPage() {
                 </article>
             </div>
 
-            {/* SEO JSON-LD */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "Service",
-                        serviceType: t("vcard_seo_service"),
-                        areaServed: "Moldova",
-                        description: t("vcard_seo_desc"),
-                        provider: {
-                            "@type": "LocalBusiness",
-                            name: t("vcard_seo_brand"),
-                        },
-                        inLanguage: "ru-RU",
-                    }),
-                }}
-            />
         </main>
     );
 }

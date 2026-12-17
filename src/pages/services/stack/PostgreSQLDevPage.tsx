@@ -4,6 +4,7 @@
  * Требует i18n-ключи postgres_* (ru/ro словари).
  */
 import {toLangHref, useI18n} from "../../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../../shared/schema.ts";
 import SEO from "../../../shared/SEO.tsx";
 
 
@@ -277,9 +278,11 @@ export default function PostgreSQLDevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Service",
+                        provider: orgRef,
+                        name: t("postgres_seo_headline"),
                         serviceType: t("postgres_seo_headline"),
                         areaServed: ["MD", "RO", "UA"],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

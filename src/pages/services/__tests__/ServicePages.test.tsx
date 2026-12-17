@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import ServicePages from '../ServicePages';
 import { renderWithProviders } from '../../../test/helpers/renderWithProviders';
 import { SERVICES } from '../../../data/data';
+import { dict } from '../../../shared/i18n/i18n.tsx';
 
 describe('ServicePages dynamic routing component', () => {
   it('renders breadcrumbs and loads registered service page', async () => {
@@ -16,9 +17,11 @@ describe('ServicePages dynamic routing component', () => {
       { initialRoute: '/services/web' }
     );
 
-    // Breadcrumb contains service title
-    expect(screen.getByText(webService.title)).toBeInTheDocument();
-    expect(screen.getByText(/главная/i)).toBeInTheDocument();
+    // Breadcrumb shows the service title and "Home" in the active language
+    const lang = document.documentElement.lang as 'ru' | 'ro' | 'en';
+    const title = dict[lang]?.[webService.titleKey!] ?? webService.title;
+    expect(screen.getAllByText(title).length).toBeGreaterThan(0);
+    expect(screen.getByText(/^(главная|acasă|home)$/i)).toBeInTheDocument();
   });
 
   it('renders generic fallback block if service exists but has no custom page registered', () => {
@@ -58,7 +61,7 @@ describe('ServicePages dynamic routing component', () => {
     }
   });
 
-  it('redirects to /service when slug is unknown', () => {
+  it('renders the 404 page (not a redirect) when slug is unknown', () => {
     renderWithProviders(
       <Routes>
         <Route path="/services/:slug" element={<ServicePages />} />
@@ -68,8 +71,7 @@ describe('ServicePages dynamic routing component', () => {
       { initialRoute: '/services/non-existent-slug' }
     );
 
-    expect(
-      screen.getByText(/service list/i)
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/service list/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/404/)).toBeInTheDocument();
   });
 });

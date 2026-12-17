@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 
 /**
  * Страница: Наполнение контентом
@@ -227,9 +228,10 @@ export default function ContentFillingPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("content_seo_headline"),
                         about: ["Контент", "SEO", "Изображения", "Мультимедиа"],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

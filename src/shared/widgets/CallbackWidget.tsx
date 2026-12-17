@@ -1,5 +1,6 @@
 // src/widgets/CallbackWidget.tsx
 import React, { useMemo, useState, useEffect } from 'react';
+import { fabClass, useFabVisible } from "./useFabVisible.ts";
 import {useI18n} from "../i18n/i18n.tsx";
 
 // Если у тебя общий клиент уже есть — замени на свой:
@@ -73,6 +74,7 @@ export default function CallbackWidget({
     const [open, setOpen] = useState(false);
 
     const { t } = useI18n();
+    const fabVisible = useFabVisible();
 
     // form
     // запомним пользователя между сессиями
@@ -161,7 +163,7 @@ export default function CallbackWidget({
         <>
             {/* Смещаем сам FAB контейнером */}
             <div
-                className="fixed"
+                className={fabClass(fabVisible)}
                 style={{
                     right: typeof offsetRight === 'number' ? `${offsetRight}px` : offsetRight,
                     bottom: typeof bottom === 'number' ? `${bottom}px` : bottom,

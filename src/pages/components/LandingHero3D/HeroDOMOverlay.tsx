@@ -94,7 +94,7 @@ export default function HeroDOMOverlay() {
     };
   }, [lang, t]);
 
-  const rawTitle = t("service_title_2") || "Создание современных веб-приложений";
+  const rawTitle = t("home_h1") || "Создание современных веб-приложений";
 
   return (
     <div
@@ -114,7 +114,7 @@ export default function HeroDOMOverlay() {
         <div className="space-y-3">
           <h1
             ref={titleRef}
-            className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-foreground leading-[1.08]"
+            className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-foreground leading-[1.08]"
           >
             <span className="bg-gradient-to-r from-foreground via-foreground to-primary bg-clip-text text-transparent">
               {rawTitle}
@@ -127,7 +127,7 @@ export default function HeroDOMOverlay() {
           ref={subtitleRef}
           className="text-base sm:text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-xl font-normal"
         >
-          {t("hero_sub")} — {t("hero_sub_1")} {t("hero_sub_2")}
+          {t("hero_sub")} — {t("hero_sub_1")}. {t("hero_sub_2")}.
         </p>
 
         {/* Magnetic CTA Actions */}

@@ -13,14 +13,14 @@ import {
   Terminal,
 } from "lucide-react";
 
-import slide1 from "../assets/img/site.jpg";
+import slide1 from "../assets/img/site.webp";
 import slide2 from "../assets/img/app.jpg";
-import slide3 from "../assets/img/web.png";
-import slide4 from "../assets/img/soft.png";
+import slide3 from "../assets/img/web.webp";
+import slide4 from "../assets/img/soft.webp";
 import slide5 from "../assets/img/business.jpg";
-import slide6 from "../assets/img/android.png";
+import slide6 from "../assets/img/android.webp";
 import slide7 from "../assets/img/support.jpeg";
-import slide8 from "../assets/img/seo.jpg";
+import slide8 from "../assets/img/seo.webp";
 import { useI18n, toLangHref } from "./i18n/i18n.tsx";
 import { Link } from "react-router-dom";
 import { useAnimePerspectiveTilt } from "../hooks/useAnimePerspectiveTilt";
@@ -577,6 +577,10 @@ export default function Slideshow() {
                   src={s.img}
                   alt={tr.title}
                   loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  decoding="async"
+                  width={1600}
+                  height={900}
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 ease-out scale-100 hover:scale-105"
                 />
 
@@ -695,7 +699,7 @@ export default function Slideshow() {
         </div>
 
         {/* Interactive Slide Progress Indicators */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20 bg-black/40 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10">
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-0.5 z-20 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/10">
           {slides.map((s, i) => (
             <button
               key={s.id}
@@ -705,12 +709,19 @@ export default function Slideshow() {
                 instanceRef.current?.moveToIdx(abs + i);
               }}
               aria-label={`Go to slide ${i + 1}`}
-              className={`transition-all duration-300 rounded-full cursor-pointer outline-none ${
-                current === i
-                  ? "h-2 w-8 bg-primary shadow-md shadow-primary/50"
-                  : "h-2 w-2 bg-white/40 hover:bg-white/80"
-              }`}
-            />
+              aria-current={current === i ? "true" : undefined}
+              // 24x24 px hit area (WCAG 2.2 SC 2.5.8); the visible dot stays small.
+              className="group flex h-6 min-w-6 items-center justify-center cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-full"
+            >
+              <span
+                aria-hidden="true"
+                className={`block transition-all duration-300 rounded-full ${
+                  current === i
+                    ? "h-2 w-8 bg-primary shadow-md shadow-primary/50"
+                    : "h-2 w-2 bg-white/40 group-hover:bg-white/80"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -753,6 +764,9 @@ export default function Slideshow() {
               <img
                 src={activeModalSlide.img}
                 alt="Architecture Preview"
+                width={1600}
+                height={900}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />

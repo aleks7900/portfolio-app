@@ -509,26 +509,6 @@ export default function EcommerceDevPage() {
                 </article>
             </div>
 
-            {/* SEO JSON-LD */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "Service",
-                        serviceType: t("ecommerce_seo_headline"),
-                        areaServed: ["MD", "RO", "UA"],
-                        offers: {
-                            "@type": "Offer",
-                            priceSpecification: {
-                                "@type": "PriceSpecification",
-                                priceCurrency: "MDL",
-                            },
-                        },
-                        inLanguage: "ru-RU",
-                    }),
-                }}
-            />
         </main>
     );
 }

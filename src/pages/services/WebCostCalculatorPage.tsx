@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 import { toLangHref, useI18n } from "../../shared/i18n/i18n.tsx";
 import PageTransition from "../../components/motion/PageTransition.tsx";
 import { Calculator, ArrowRight, PhoneCall, Sparkles } from "lucide-react";
@@ -122,15 +123,11 @@ export default function WebCostCalculatorPage() {
           structuredData={{
             "@context": "https://schema.org",
             "@type": "Service",
+            name: t("calc_seo_headline", { defaultValue: "Калькулятор стоимости разработки веб-сайта" }),
             serviceType: t("calc_seo_headline", { defaultValue: "Калькулятор стоимости разработки веб-сайта" }),
+            provider: orgRef,
             areaServed: ["MD", "RO", "EU"],
-            offers: {
-              "@type": "AggregateOffer",
-              priceCurrency: currency,
-              lowPrice: estimate.min,
-              highPrice: estimate.max,
-            },
-            inLanguage: lang === "ro" ? "ro-RO" : lang === "en" ? "en-US" : "ru-RU",
+            inLanguage: inLanguage(lang),
           }}
         />
         {/* HERO */}

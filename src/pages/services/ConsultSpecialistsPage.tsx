@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 import SEO from "../../shared/SEO.tsx";
 
 /**
@@ -287,11 +288,9 @@ export default function ConsultSpecialistsPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Service",
+                        provider: orgRef,
+                        name: t("webapp_seo_headline"),
                         serviceType: t("webapp_seo_headline"),
-                        offers: {
-                            "@type": "Offer",
-                            priceSpecification: {"@type": "PriceSpecification", priceCurrency: "MDL"}
-                        },
                         hasOfferCatalog: {
                             "@type": "OfferCatalog",
                             name: t("webapp_seo_catalog"),
@@ -305,7 +304,7 @@ export default function ConsultSpecialistsPage() {
                             ]
                         },
                         areaServed: ["MD", "RO", "UA"],
-                        inLanguage: "ru-RU"
+                        inLanguage: inLanguage(lang)
                     }),
                 }}
             />

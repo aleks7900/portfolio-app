@@ -3,74 +3,40 @@ import Section from "./components/Section.tsx";
 import React from "react";
 import PageTransition from "../components/motion/PageTransition.tsx";
 import { CheckCircle, ShieldCheck, Zap, Award } from "lucide-react";
-import SEO, { CANONICAL_ORIGIN } from "../shared/SEO.tsx";
+import SEO from "../shared/SEO.tsx";
+import { breadcrumbSchema, homeCrumb, inLanguage, orgRef, pageUrl, WEBSITE_ID } from "../shared/schema.ts";
 import AnimeReveal from "../components/motion/AnimeReveal.tsx";
 
 export default function WebAppAboutPage() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
-  const origin = CANONICAL_ORIGIN;
-  const pageUrl = `${origin}/about`;
-  const siteName = t("seo_site_name") ?? "Alex-Lab";
-  const orgName = t("seo_org_name") ?? "Alex-Lab Web Development";
-  const phone = t("seo_phone") ?? "+373 79 449 334";
-  const sameAs = [t("seo_facebook") || "", t("seo_instagram") || ""].filter(Boolean);
-
+  // Business entity is emitted site-wide by <SEO>; here only the AboutPage itself.
   const jsonld = React.useMemo(
     () => [
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        url: origin,
-        name: siteName,
+        "@type": "AboutPage",
+        url: pageUrl("/about", lang),
+        name: t("meta_about_title"),
+        description: t("meta_about_desc"),
+        inLanguage: inLanguage(lang),
+        isPartOf: { "@id": WEBSITE_ID },
+        about: orgRef,
+        mainEntity: orgRef,
       },
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        url: origin,
-        name: orgName,
-        telephone: phone,
-        sameAs: sameAs,
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        url: pageUrl,
-        name: t("webapp_about_title") || "О компании Alex-Lab — Web Development",
-        description:
-          t("webapp_about_lead") ||
-          "Echipă de dezvoltare web full-stack: React, Spring Boot, PWA, SPA.",
-        breadcrumb: {
-          "@type": "BreadcrumbList",
-          itemListElement: [
-            {
-              "@type": "ListItem",
-              position: 1,
-              name: t("seo_breadcrumb_home_t") || "Главная",
-              item: `${origin}/`,
-            },
-            {
-              "@type": "ListItem",
-              position: 2,
-              name: t("seo_breadcrumb_about_webapps") || "О компании",
-              item: pageUrl,
-            },
-          ],
-        },
-        about: {
-          "@type": "Organization",
-          name: orgName,
-        },
-      },
+      breadcrumbSchema(
+        [homeCrumb(lang), { name: t("seo_breadcrumb_about_webapps") || "About", path: "/about" }],
+        lang
+      ),
     ],
-    [origin, pageUrl, siteName, orgName, phone, sameAs, t]
+    [lang, t]
   );
 
   return (
     <PageTransition>
       <SEO
-        titleKey="webapp_about_title"
-        descriptionKey="webapp_about_lead"
+        titleKey="meta_about_title"
+        descriptionKey="meta_about_desc"
         pathname="/about"
         structuredData={jsonld}
       />

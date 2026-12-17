@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../../shared/i18n/i18n.tsx";
+import { inLanguage } from "../../../shared/schema.ts";
 import SEO from "../../../shared/SEO.tsx";
 
 export default function ReactDevPage() {
@@ -309,10 +310,11 @@ export default function ReactDevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Service",
+                        name: t("react_seo_headline"),
                         serviceType: t("react_seo_headline"),
                         areaServed: ["MD", "RO", "UA"],
                         provider: {"@type": "Organization", name: tf("org_name", "Alex-Lab")},
-                        inLanguage: "ru-RU"
+                        inLanguage: inLanguage(lang)
                     }),
                 }}
             />

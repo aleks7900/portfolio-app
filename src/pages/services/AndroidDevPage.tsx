@@ -382,22 +382,6 @@ export default function AndroidDevPage() {
                 </article>
             </div>
 
-            {/* SEO JSON-LD */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "Service",
-                        name: t("android_seo_name"),
-                        description: t("android_seo_desc"),
-                        areaServed: ["Moldova", "Romania", "EU"],
-                        serviceType: "Android app development",
-                        offers: {"@type": "Offer", availability: "https://schema.org/InStock"},
-                        inLanguage: "ru-RU",
-                    }),
-                }}
-            />
         </main>
     );
 }

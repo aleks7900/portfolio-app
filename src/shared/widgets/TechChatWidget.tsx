@@ -138,6 +138,31 @@ function waLink(phone: string, text: string) {
     return `https://wa.me/${clean}?text=${msg}`;
 }
 
+let chatLoaded = false;
+let onUnreadIncrement: (() => void) | null = null;
+let onUnreadReset: (() => void) | null = null;
+
+/** Injects the configured chat provider once and binds the unread-count callbacks (Tawk). */
+function loadChatProvider() {
+    if (chatLoaded) return;
+    chatLoaded = true;
+    if (CHAT_PROVIDER === "crisp" && CRISP_WEBSITE_ID) injectCrisp();
+    if (CHAT_PROVIDER === "tawk" && TAWK_PROPERTY_ID && TAWK_WIDGET_ID) {
+        injectTawk(true);
+        const api = window.Tawk_API;
+        if (api) {
+            api.onChatMessage = function () {
+                onUnreadIncrement?.();
+            };
+            const showOnMaximize = api.onChatMaximized;
+            api.onChatMaximized = function () {
+                showOnMaximize?.();
+                onUnreadReset?.();
+            };
+        }
+    }
+}
+
 export default function TechChatWidget({
                                            offsetRight = "calc(1.5rem + (3.5rem + 0.75rem) * 3.23)",
                                            bottom = "1.5rem",
@@ -165,20 +190,37 @@ export default function TechChatWidget({
         }
     });
 
+    // 1) Load the chat provider lazily: on desktop once the page is idle after load, otherwise on first click.
+    //    Third-party chat scripts are heavy and must not compete with the first render (LCP/INP).
     useEffect(() => {
-        if (CHAT_PROVIDER === "crisp" && CRISP_WEBSITE_ID) injectCrisp();
-        if (CHAT_PROVIDER === "tawk" && TAWK_PROPERTY_ID && TAWK_WIDGET_ID) injectTawk(true);
-        // если провайдер отсутствует или экран мобильный — считаем чат скрытым
         const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
         if (CHAT_PROVIDER === "none" || isMobile) {
             setChatVisible(false);
-            // полностью скрываем Tawk на мобильных (если всё же подгружен)
-            try {
-                window.Tawk_API?.hideWidget?.();
-            } catch { /* empty */
-            }
+            return; // the widget is hidden on phones; nothing to load until the visitor asks for chat
         }
-    }, []); // loads provider scripts :contentReference[oaicite:0]{index=0}
+        let idleId: number | undefined;
+        let timeoutId: number | undefined;
+        const schedule = () => {
+            if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(loadChatProvider, { timeout: 8000 });
+            else timeoutId = setTimeout(loadChatProvider, 4000) as unknown as number;
+        };
+        if (document.readyState === "complete") schedule();
+        else window.addEventListener("load", schedule, { once: true });
+        return () => {
+            window.removeEventListener("load", schedule);
+            if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+            if (timeoutId !== undefined) clearTimeout(timeoutId);
+        };
+    }, []);
+
+    useEffect(() => {
+        onUnreadIncrement = () => setUnreadCount((prev) => Math.min(prev + 1, 99));
+        onUnreadReset = () => setUnreadCount(0);
+        return () => {
+            onUnreadIncrement = null;
+            onUnreadReset = null;
+        };
+    }, []);
 
     // 2) Persist to localStorage whenever unreadCount changes
     useEffect(() => {
@@ -200,36 +242,8 @@ export default function TechChatWidget({
         return () => window.removeEventListener("storage", onStorage);
     }, []);
 
-    // 4) Bind Tawk callbacks to increment/reset unread
-    useEffect(() => {
-        if (CHAT_PROVIDER !== "tawk") return;
-        let stop = false;
-        const bind = () => {
-            const api = window.Tawk_API;
-            if (!api) return false;
-            // New incoming message -> increment (cap 99)
-            api.onChatMessage = function () {
-                setUnreadCount((prev) => Math.min(prev + 1, 99));
-            };
-            // When chat is opened/maximized -> reset
-            api.onChatMaximized = function () {
-                setUnreadCount(0);
-            };
-            return true;
-        };
-        if (!bind()) {
-            const started = Date.now();
-            const timer = setInterval(() => {
-                if (stop) return clearInterval(timer);
-                if (bind() || Date.now() - started > 5000) clearInterval(timer);
-            }, 200);
-        }
-        return () => {
-            stop = true;
-        };
-    }, []);
-
     function handleClick() {
+        loadChatProvider();
         if (CHAT_PROVIDER === "crisp" && CRISP_WEBSITE_ID) return openCrisp();
         if (CHAT_PROVIDER === "tawk" && TAWK_PROPERTY_ID && TAWK_WIDGET_ID) return openTawk();
         window.open(waLink(TECH_WHATSAPP, text), "_blank", "noopener,noreferrer");

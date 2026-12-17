@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../../shared/schema.ts";
 import SEO from "../../../shared/SEO.tsx";
 
 /**
@@ -234,8 +235,9 @@ export default function Html5DevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("html5_seo_headline", {defaultValue: "HTML5 — руководство"}),
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                         about: ["HTML5", "семантика", "forms", "media", "accessibility"],
                     }),
                 }}

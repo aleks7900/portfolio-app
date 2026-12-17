@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../../shared/schema.ts";
 import SEO from "../../../shared/SEO.tsx";
 
 /**
@@ -39,7 +40,7 @@ export default function CssDevPage() {
 
     return (
         <main className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
-            <SEO titleKey="css_title" descriptionKey="css_intro" pathname="/dev/css" />
+            <SEO titleKey="css_title" descriptionKey="css_intro" pathname="/dev/css3" />
             {/* HERO */}
             <header className="mb-8">
                 <p className="text-sm tracking-wide uppercase text-emerald-700 font-semibold">
@@ -228,13 +229,11 @@ export default function CssDevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Service",
+                        provider: orgRef,
+                        name: t("css_seo_headline", {defaultValue: "Консультации и разработка CSS"}),
                         serviceType: t("css_seo_headline", {defaultValue: "Консультации и разработка CSS"}),
                         areaServed: ["MD", "RO", "UA"],
-                        offers: {
-                            "@type": "Offer",
-                            priceSpecification: {"@type": "PriceSpecification", priceCurrency: "MDL"}
-                        },
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

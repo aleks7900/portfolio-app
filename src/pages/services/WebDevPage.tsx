@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 
 /**
  * Страница: Разработка сайтов и веб-приложений любой сложности
@@ -182,9 +183,10 @@ export default function WebDevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("webdev_seo_headline"),
                         about: ["Web development", "React", "Spring", "SEO optimization"],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

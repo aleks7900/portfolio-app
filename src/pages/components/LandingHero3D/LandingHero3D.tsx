@@ -1,4 +1,4 @@
-import React, { Suspense, useState, useCallback } from "react";
+import React, { Suspense, useState, useCallback, useEffect } from "react";
 import HeroDOMOverlay from "./HeroDOMOverlay";
 import ScrollIndicator from "./ScrollIndicator";
 import WebGLFallback from "./WebGLFallback";
@@ -10,6 +10,37 @@ import HeroFloatingElements from "./HeroFloatingElements";
 
 // Lazy-load WebGL Canvas to keep initial bundle light and HTML paint immediate
 const HeroCanvas = React.lazy(() => import("./webgl/HeroCanvas"));
+
+/**
+ * The three.js scene is ~950 KB of JS. Load it only after the page is idle, and skip it entirely on
+ * small screens and for users who prefer reduced motion (they get the static fallback), so it never
+ * competes with the main bundle and the LCP text.
+ */
+function useDeferredWebGL(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const small = window.matchMedia("(max-width: 767px)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (small || reduced) return;
+    let idleId: number | undefined;
+    let timer: number | undefined;
+    const start = () => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => setReady(true), { timeout: 2500 });
+      } else {
+        timer = setTimeout(() => setReady(true), 1200) as unknown as number;
+      }
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timer !== undefined) clearTimeout(timer);
+    };
+  }, []);
+  return ready;
+}
 
 export default function LandingHero3D() {
   const { theme } = useTheme();
@@ -35,7 +66,8 @@ export default function LandingHero3D() {
     }
   }, []);
 
-  const showWebGL = tier.isWebGLSupported && !webGLFailed;
+  const webGLReady = useDeferredWebGL();
+  const showWebGL = webGLReady && tier.isWebGLSupported && !webGLFailed;
 
   return (
     <section className="relative min-h-[92vh] flex items-center overflow-hidden w-full">

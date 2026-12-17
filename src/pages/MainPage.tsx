@@ -13,128 +13,52 @@ import GiantBackgroundTypography from "../shared/spatial/GiantBackgroundTypograp
 
 import MainPageCta from "./components/MainPageCta.tsx";
 import SEO from "../shared/SEO.tsx";
+import {inLanguage, orgRef, pageUrl, WEBSITE_ID} from "../shared/schema.ts";
 
 export default function MainPage() {
-    const {t} = useI18n();
+    const {t, lang} = useI18n();
 
-    // --- JSON-LD объекты ---
+    // --- JSON-LD: page-specific only; the business entity comes from SEO (site-wide @id) ---
     const jsonLdService = {
         "@context": "https://schema.org",
         "@type": "Service",
-        name: "Web development SPA PWA React Spring Boot",
-        serviceType: "Software & Web Development",
-        provider: {
-            "@type": "LocalBusiness",
-            name: "Alex-Lab",
-            image: "https://alex-lab.md/logo.png",
-            address: {
-                "@type": "PostalAddress",
-                addressCountry: "MD",
-                addressLocality: "Chișinău",
-                streetAddress: "Str. Padurii 21/1"
-            },
-            telephone: "+373 79 449 334",
-            email: "alex.lab.webdev@gmail.com",
-            areaServed: [
-                {"@type": "Country", name: "Moldova"},
-                {"@type": "Country", name: "Romania"}
-            ],
-            openingHoursSpecification: [
-                {
-                    "@type": "OpeningHoursSpecification",
-                    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                    opens: "09:00",
-                    closes: "18:00"
-                }
-            ],
-            url: "https://alex-lab.md",
-            sameAs: ["https://facebook.com/alex-lab", "https://instagram.com/alex-lab"]
-        },
-        areaServed: ["Moldova", "Romania"],
+        name: "Web application development: SPA, PWA, React and Spring Boot",
+        serviceType: "Web development",
+        provider: orgRef,
+        areaServed: [
+            {"@type": "Country", name: "Moldova"},
+            {"@type": "Country", name: "Romania"}
+        ],
         hasOfferCatalog: {
             "@type": "OfferCatalog",
             name: "Web Development Services",
             itemListElement: [
-                {
-                    "@type": "OfferCatalog",
-                    name: "SPA & PWA Solutions",
-                    itemListElement: [
-                        {"@type": "Offer", itemOffered: {"@type": "Service", name: "Single Page Applications (SPA)"}},
-                        {"@type": "Offer", itemOffered: {"@type": "Service", name: "Progressive Web Apps (PWA)"}}
-                    ]
-                },
-                {
-                    "@type": "OfferCatalog",
-                    name: "Custom Software Engineering",
-                    itemListElement: [
-                        {"@type": "Offer", itemOffered: {"@type": "Service", name: "Full-Stack Development (React & Spring Boot)"}}
-                    ]
-                }
+                {"@type": "Offer", itemOffered: {"@type": "Service", name: "Single Page Applications (SPA)"}},
+                {"@type": "Offer", itemOffered: {"@type": "Service", name: "Progressive Web Apps (PWA)"}},
+                {"@type": "Offer", itemOffered: {"@type": "Service", name: "Full-Stack Development (React & Spring Boot)"}}
             ]
         },
-        url: "https://alex-lab.md"
-    };
-
-    const jsonLdOrganization = {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "Alex-Lab",
-        url: "https://alex-lab.md",
-        logo: "https://alex-lab.md/logo.png",
-        contactPoint: [
-            {
-                "@type": "ContactPoint",
-                telephone: "+373 79 449 334",
-                contactType: "customer service",
-                areaServed: "MD",
-                availableLanguage: ["ru", "ro", "en"]
-            }
-        ],
-        sameAs: ["https://facebook.com/alexlab", "https://instagram.com/alexlab"]
-    };
-
-    const jsonLdWebsite = {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: "Alex-Lab",
-        url: "https://alex-lab.md"
+        url: pageUrl("/", lang)
     };
 
     const jsonLdWebPage = {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        name: "Alex-Lab — Web Development & Solutions",
-        url: "https://alex-lab.md/",
-        isPartOf: {"@type": "WebSite", url: "https://alex-lab.md"},
-        about: [
-            {"@type": "Thing", name: "Web Application Development"},
-            {"@type": "Thing", name: "React and TypeScript"},
-            {"@type": "Thing", name: "Spring Boot"}
-        ],
-        primaryImageOfPage: {
-            "@type": "ImageObject",
-            url: "https://alex-lab.md/logo.png"
-        }
-    };
-
-    const jsonLdBreadcrumbs = {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        itemListElement: [
-            {"@type": "ListItem", position: 1, name: "Home", item: "https://alex-lab.md/"}
-        ]
+        name: t("meta_home_title"),
+        url: pageUrl("/", lang),
+        inLanguage: inLanguage(lang),
+        isPartOf: {"@id": WEBSITE_ID},
+        about: orgRef,
+        primaryImageOfPage: {"@type": "ImageObject", url: "https://alex-lab.md/logo.png"}
     };
 
     return (
         <PageTransition>
             <SEO
-                structuredData={[
-                    jsonLdService,
-                    jsonLdOrganization,
-                    jsonLdWebsite,
-                    jsonLdWebPage,
-                    jsonLdBreadcrumbs
-                ]}
+                titleKey="meta_home_title"
+                descriptionKey="meta_home_desc"
+                pathname="/"
+                structuredData={[jsonLdService, jsonLdWebPage]}
             />
 
             {/* ── 1. WebGL 3D Interactive Hero Experience ── */}

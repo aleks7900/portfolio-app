@@ -4,6 +4,7 @@
  * Требует i18n-ключи spring_* (ru/ro словари).
  */
 import {toLangHref, useI18n} from "../../../shared/i18n/i18n.tsx";
+import { inLanguage } from "../../../shared/schema.ts";
 import SEO from "../../../shared/SEO.tsx";
 
 
@@ -411,14 +412,7 @@ export default function SpringDevPage() {
                             "@type": "Organization",
                             name: "Alex-Lab",
                         },
-                        offers: {
-                            "@type": "Offer",
-                            priceSpecification: {
-                                "@type": "PriceSpecification",
-                                priceCurrency: "MDL",
-                            },
-                        },
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

@@ -1,6 +1,6 @@
 ﻿/// <reference lib="webworker" />
 /* eslint-disable no-restricted-globals */
-const SW_VERSION = 'v1.0.3';
+const SW_VERSION = 'v1.1.0'; // bumped: pages are now prerendered HTML
 
 const STATIC_CACHE = `alexlab-static-${SW_VERSION}`;
 const HTML_CACHE = `alexlab-html-${SW_VERSION}`;

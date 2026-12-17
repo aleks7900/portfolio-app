@@ -330,21 +330,6 @@ export default function SpaPwaDevPage() {
                 </article>
             </div>
 
-            {/* SEO JSON-LD */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        "@context": "https://schema.org",
-                        "@type": "WebApplication",
-                        name: t("spa_seo_name"),
-                        applicationCategory: "BusinessApplication",
-                        operatingSystem: "Web",
-                        description: t("spa_seo_description"),
-                        inLanguage: "ru-RU",
-                    }),
-                }}
-            />
         </main>
     );
 }

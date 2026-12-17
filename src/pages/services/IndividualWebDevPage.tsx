@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../shared/schema.ts";
 
 /**
  * Страница: Разработка сайтов по индивидуальному заказу
@@ -228,9 +229,10 @@ export default function IndividualWebDevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "TechArticle",
+                        publisher: orgRef,
                         headline: t("individual_seo_headline"),
                         about: ["Website development", "Custom design", "Frontend", "Backend"],
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />

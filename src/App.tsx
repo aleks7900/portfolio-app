@@ -18,6 +18,7 @@ import ScrollToTop from "./ScrollToTop.tsx";
 import CallbackWidget from "./shared/widgets/CallbackWidget.tsx";
 import TechChatWidget from "./shared/widgets/TechChatWidget.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
+import LangGuard from "./shared/i18n/LangGuard.tsx";
 
 // Lazy-loaded routes for code splitting and optimal bundle size
 const SpaPwaGuidePage = lazy(() => import("./pages/services/SpaPwaGuidePage.tsx"));
@@ -83,80 +84,80 @@ export default function App() {
                   <Routes>
                     {/* Public primary routes */}
                     <Route path="/" element={<MainPage />} />
-                    <Route path="/:lang" element={<MainPage />} />
+                    <Route path="/:lang" element={<LangGuard><MainPage /></LangGuard>} />
 
                     <Route path="/service" element={<ServicePage />} />
-                    <Route path="/service/:lang" element={<ServicePage />} />
+                    <Route path="/service/:lang" element={<LangGuard><ServicePage /></LangGuard>} />
 
                     <Route path="/contacts" element={<ContactsPage />} />
-                    <Route path="/contacts/:lang" element={<ContactsPage />} />
+                    <Route path="/contacts/:lang" element={<LangGuard><ContactsPage /></LangGuard>} />
 
                     <Route path="/about" element={<AboutPage />} />
-                    <Route path="/about/:lang" element={<AboutPage />} />
+                    <Route path="/about/:lang" element={<LangGuard><AboutPage /></LangGuard>} />
 
                     <Route path="/guide" element={<SpaPwaGuidePage />} />
-                    <Route path="/guide/:lang" element={<SpaPwaGuidePage />} />
+                    <Route path="/guide/:lang" element={<LangGuard><SpaPwaGuidePage /></LangGuard>} />
 
                     <Route path="/web/calc" element={<WebCostCalculatorPage />} />
-                    <Route path="/web/calc/:lang" element={<WebCostCalculatorPage />} />
+                    <Route path="/web/calc/:lang" element={<LangGuard><WebCostCalculatorPage /></LangGuard>} />
 
                     <Route path="/services/:slug" element={<ServicePages />} />
-                    <Route path="/services/:slug/:lang" element={<ServicePages />} />
+                    <Route path="/services/:slug/:lang" element={<LangGuard><ServicePages /></LangGuard>} />
 
                     <Route path="/services/quality-guarantee" element={<QualityGuaranteePage />} />
-                    <Route path="/services/quality-guarantee/:lang" element={<QualityGuaranteePage />} />
+                    <Route path="/services/quality-guarantee/:lang" element={<LangGuard><QualityGuaranteePage /></LangGuard>} />
 
                     <Route path="/services/custom-orders" element={<CustomOrdersPage />} />
-                    <Route path="/services/custom-orders/:lang" element={<CustomOrdersPage />} />
+                    <Route path="/services/custom-orders/:lang" element={<LangGuard><CustomOrdersPage /></LangGuard>} />
 
                     <Route path="/services/expert-consulting" element={<ConsultSpecialistsPage />} />
-                    <Route path="/services/expert-consulting/:lang" element={<ConsultSpecialistsPage />} />
+                    <Route path="/services/expert-consulting/:lang" element={<LangGuard><ConsultSpecialistsPage /></LangGuard>} />
 
                     {/* Tech stack pages */}
                     <Route path="/dev/javascript" element={<JavaScriptDevPage />} />
-                    <Route path="/dev/javascript/:lang" element={<JavaScriptDevPage />} />
+                    <Route path="/dev/javascript/:lang" element={<LangGuard><JavaScriptDevPage /></LangGuard>} />
 
                     <Route path="/dev/typescript" element={<TypeScriptDevPage />} />
-                    <Route path="/dev/typescript/:lang" element={<TypeScriptDevPage />} />
+                    <Route path="/dev/typescript/:lang" element={<LangGuard><TypeScriptDevPage /></LangGuard>} />
 
                     <Route path="/dev/react" element={<ReactDevPage />} />
-                    <Route path="/dev/react/:lang" element={<ReactDevPage />} />
+                    <Route path="/dev/react/:lang" element={<LangGuard><ReactDevPage /></LangGuard>} />
 
                     <Route path="/dev/nginx" element={<NginxDevPage />} />
-                    <Route path="/dev/nginx/:lang" element={<NginxDevPage />} />
+                    <Route path="/dev/nginx/:lang" element={<LangGuard><NginxDevPage /></LangGuard>} />
 
                     <Route path="/dev/spring" element={<SpringDevPage />} />
-                    <Route path="/dev/spring/:lang" element={<SpringDevPage />} />
+                    <Route path="/dev/spring/:lang" element={<LangGuard><SpringDevPage /></LangGuard>} />
 
                     <Route path="/dev/spring-security" element={<SpringSecurityDevPage />} />
-                    <Route path="/dev/spring-security/:lang" element={<SpringSecurityDevPage />} />
+                    <Route path="/dev/spring-security/:lang" element={<LangGuard><SpringSecurityDevPage /></LangGuard>} />
 
                     <Route path="/dev/spring-boot" element={<SpringBootDevPage />} />
-                    <Route path="/dev/spring-boot/:lang" element={<SpringBootDevPage />} />
+                    <Route path="/dev/spring-boot/:lang" element={<LangGuard><SpringBootDevPage /></LangGuard>} />
 
                     <Route path="/dev/html5" element={<Html5DevPage />} />
-                    <Route path="/dev/html5/:lang" element={<Html5DevPage />} />
+                    <Route path="/dev/html5/:lang" element={<LangGuard><Html5DevPage /></LangGuard>} />
 
                     <Route path="/dev/css3" element={<CssDevPage />} />
-                    <Route path="/dev/css3/:lang" element={<CssDevPage />} />
+                    <Route path="/dev/css3/:lang" element={<LangGuard><CssDevPage /></LangGuard>} />
 
                     <Route path="/dev/sass" element={<SassDevPage />} />
-                    <Route path="/dev/sass/:lang" element={<SassDevPage />} />
+                    <Route path="/dev/sass/:lang" element={<LangGuard><SassDevPage /></LangGuard>} />
 
                     <Route path="/dev/tailwind" element={<TailwindDevPage />} />
-                    <Route path="/dev/tailwind/:lang" element={<TailwindDevPage />} />
+                    <Route path="/dev/tailwind/:lang" element={<LangGuard><TailwindDevPage /></LangGuard>} />
 
                     <Route path="/dev/postgresql" element={<PostgreSQLDevPage />} />
-                    <Route path="/dev/postgresql/:lang" element={<PostgreSQLDevPage />} />
+                    <Route path="/dev/postgresql/:lang" element={<LangGuard><PostgreSQLDevPage /></LangGuard>} />
 
                     <Route path="/dev/mongodb" element={<MongoDBDevPage />} />
-                    <Route path="/dev/mongodb/:lang" element={<MongoDBDevPage />} />
+                    <Route path="/dev/mongodb/:lang" element={<LangGuard><MongoDBDevPage /></LangGuard>} />
 
                     <Route path="/dev/git" element={<GitDevPage />} />
-                    <Route path="/dev/git/:lang" element={<GitDevPage />} />
+                    <Route path="/dev/git/:lang" element={<LangGuard><GitDevPage /></LangGuard>} />
 
                     <Route path="/dev/redux" element={<ReduxDevPage />} />
-                    <Route path="/dev/redux/:lang" element={<ReduxDevPage />} />
+                    <Route path="/dev/redux/:lang" element={<LangGuard><ReduxDevPage /></LangGuard>} />
 
                     {/* Private admin routes */}
                     <Route

@@ -1,4 +1,5 @@
 import {toLangHref, useI18n} from "../../../shared/i18n/i18n.tsx";
+import { inLanguage, orgRef } from "../../../shared/schema.ts";
 import SEO from "../../../shared/SEO.tsx";
 
 /**
@@ -401,16 +402,11 @@ export default function ReduxDevPage() {
                     __html: JSON.stringify({
                         "@context": "https://schema.org",
                         "@type": "Service",
+                        provider: orgRef,
+                        name: t("redux_seo_headline"),
                         serviceType: t("redux_seo_headline"),
                         areaServed: ["MD", "RO", "UA"],
-                        offers: {
-                            "@type": "Offer",
-                            priceSpecification: {
-                                "@type": "PriceSpecification",
-                                priceCurrency: "MDL",
-                            },
-                        },
-                        inLanguage: "ru-RU",
+                        inLanguage: inLanguage(lang),
                     }),
                 }}
             />
